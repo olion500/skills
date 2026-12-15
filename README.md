@@ -31,6 +31,16 @@ npx skills add olion500/skills --skill <skill-name>
 |-------|-------------|
 | `web-to-markdown` | Convert web pages to clean Markdown via local `web2md` CLI (Puppeteer + Readability). Handles JS-rendered pages. |
 
+### Slack (`slack-tools` plugin)
+
+| Skill | Description |
+|-------|-------------|
+| `slack-search` | Search messages, read threads, find channels and users. |
+| `slack-send` | Post as yourself to a channel, thread or DM. Previews first; sends only with `--yes` after you confirm. |
+| `slack-voice` | Learn your own Slack style from your messages (`~/.config/slack-voice/style.md`), optionally check it with a who-wrote-it test, and write messages in your voice. |
+
+Token (plugin settings): user token with `search:read`, `chat:write`, `im:write`; bot token with `channels:read`, `users:read` for name lookups. `slack-voice` checking needs the `claude` CLI.
+
 ### Functional Programming
 
 Inspired by [fp-ts-skills](https://github.com/whatiskadudoing/fp-ts-skills) but **not tied to any library or language**. Teaches FP patterns that work in TypeScript, Python, Go, Rust, Java, and more.

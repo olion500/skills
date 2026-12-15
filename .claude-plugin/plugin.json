@@ -1,6 +1,6 @@
 {
   "name": "olion500-skills",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Agent skills: FP, Slack, Jira, Datadog, Kibana, Azure DevOps, and utilities for Claude Code",
   "author": {
     "name": "olion500"
@@ -13,7 +13,7 @@
     "slack_user_token": {
       "type": "string",
       "title": "Slack User Token",
-      "description": "xoxp-... token with search:read scope",
+      "description": "xoxp-... token with search:read (search, slack-voice), chat:write and im:write (slack-send)",
       "sensitive": true
     },
     "slack_bot_token": {
