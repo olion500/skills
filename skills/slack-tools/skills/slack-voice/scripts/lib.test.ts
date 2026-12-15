@@ -42,3 +42,14 @@ test("slackGet throws missing_scope with needed", async () => {
   const f = (async () => resp({ ok: false, error: "missing_scope", needed: "search:read" })) as any;
   await expect(slackGet("search.messages", {}, "t", f)).rejects.toThrow(/missing_scope.*search:read/);
 });
+
+import { resetTests } from "./lib";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+test("resetTests clears real and brief", () => {
+  const d = `${process.env.TMPDIR ?? "/tmp"}/sv-reset-${Date.now()}`;
+  for (const s of ["real", "brief"]) { mkdirSync(`${d}/tests/${s}`, { recursive: true }); writeFileSync(`${d}/tests/${s}/1.md`, "x"); }
+  resetTests(d);
+  expect(existsSync(`${d}/tests/brief/1.md`)).toBe(false);
+  expect(existsSync(`${d}/tests/real`)).toBe(true);
+  expect(existsSync(`${d}/tests/real/1.md`)).toBe(false);
+});

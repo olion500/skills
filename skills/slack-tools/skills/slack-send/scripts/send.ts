@@ -4,7 +4,7 @@
  * Usage: bun run send.ts <C…|#channel|@user|email|message-link> <body-file|-> [--thread <ts|link>] [--yes]
  * Without --yes it only prints where the message would go and the body.
  */
-import { parseArgs, parseTarget, readBody, type Target } from "./target";
+import { describeChannel, escapeSlack, parseArgs, parseTarget, readBody, type Target } from "./target";
 
 const userToken = process.env.CLAUDE_PLUGIN_OPTION_SLACK_USER_TOKEN || process.env.SLACK_USER_TOKEN;
 const botToken = process.env.CLAUDE_PLUGIN_OPTION_SLACK_BOT_TOKEN || process.env.SLACK_BOT_TOKEN;
@@ -37,7 +37,18 @@ async function api(method: string, params: Record<string, string>, token: string
 }
 
 async function resolve(t: Target): Promise<{ channel: string; label: string }> {
-  if (t.kind === "id") return { channel: t.channel, label: t.channel };
+  if (t.kind === "id") {
+    // show a readable name so the user can catch a wrong channel before confirming
+    const res = await fetch(`https://slack.com/api/conversations.info?channel=${t.channel}`, { headers: { Authorization: `Bearer ${userToken}` } });
+    const d = await res.json();
+    if (!d.ok) {
+      console.error(`Cannot find channel ${t.channel}: ${d.error}${t.channel.startsWith("C") || t.channel.startsWith("D") || t.channel.startsWith("G") ? "" : " (use #name for a channel name)"}`);
+      process.exit(1);
+    }
+    let who: string | undefined;
+    if (d.channel.is_im) who = (await api("users.info", { user: d.channel.user }, lookupToken)).user?.name;
+    return { channel: t.channel, label: describeChannel(d.channel, who) };
+  }
   if (t.kind === "channelName") {
     let cursor = "";
     do {
@@ -90,7 +101,7 @@ if (!yes) {
   console.log("Not sent (preview). Re-run with --yes after the user confirms.");
   process.exit(0);
 }
-const params: Record<string, string> = { channel, text: body };
+const params: Record<string, string> = { channel, text: escapeSlack(body) };
 if (target.threadTs) params.thread_ts = target.threadTs;
 const sent = await api("chat.postMessage", params, userToken, true);
 const link = await api("chat.getPermalink", { channel: sent.channel, message_ts: sent.ts }, userToken);

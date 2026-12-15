@@ -39,3 +39,17 @@ export function parseArgs(argv: string[]): { target?: string; body?: string; thr
   }
   return { target: pos[0], body: pos[1], thread, yes };
 }
+
+// Slack reads & < > as markup; escape them except existing mentions/channels/links like <@U1>, <#C1|x>, <https://…>.
+export function escapeSlack(text: string): string {
+  return text
+    .split(/(<(?:[@#!]|https?:\/\/|mailto:)[^<>]*>)/)
+    .map((part, i) => (i % 2 ? part : part.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")))
+    .join("");
+}
+
+export function describeChannel(ch: { id: string; name?: string; is_im?: boolean; is_mpim?: boolean; user?: string }, userName?: string): string {
+  if (ch.is_im) return `DM @${userName ?? ch.user}`;
+  if (ch.is_mpim) return `group DM ${ch.name}`;
+  return ch.name ? `#${ch.name}` : ch.id;
+}

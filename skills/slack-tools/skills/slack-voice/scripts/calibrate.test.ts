@@ -9,3 +9,12 @@ test("parseJudge picks var", () =>
     .toEqual({ fooled: true, why: "w", marksVar: [{ sent: "s", why: "y", x_would: "x" }] }));
 test("parseJudge not fooled", () => expect(parseJudge('{"pick":"A","why":"w","marks":{}}', "B")?.fooled).toBe(false));
 test("parseJudge bad json", () => expect(parseJudge("not json {", "A")).toBeNull());
+
+import { checkCases, pendingJobs } from "./calibrate";
+test("checkCases stops under 4 tests", () => expect(checkCases([1, 2, 3], [])).toMatch(/3/));
+test("checkCases names missing briefs", () => expect(checkCases([1, 2, 3, 4], [2, 4])).toMatch(/2, 4/));
+test("checkCases ok", () => expect(checkCases([1, 2, 3, 4], [])).toBeNull());
+test("pendingJobs skips finished", () => {
+  const jobs = [{ i: 1, model: "opus", order: "real-first" }, { i: 1, model: "sonnet", order: "real-first" }];
+  expect(pendingJobs(jobs, [{ case: 1, model: "opus", order: "real-first" }])).toEqual([jobs[1]]);
+});

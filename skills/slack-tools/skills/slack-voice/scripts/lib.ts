@@ -1,5 +1,5 @@
 // Shared helpers for slack-voice: data folder, tokens, Slack calls, message cleaning.
-import { mkdirSync } from "node:fs";
+import { mkdirSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -76,4 +76,10 @@ export function pickTests(msgs: Msg[], n = 8, seed = 1218): Msg[] {
     if (out.length === n) break;
   }
   return out;
+}
+
+// New test messages invalidate old summaries: clear both so a summary never describes a different message.
+export function resetTests(dir: string) {
+  for (const s of ["real", "brief"]) rmSync(join(dir, "tests", s), { recursive: true, force: true });
+  mkdirSync(join(dir, "tests", "real"), { recursive: true });
 }

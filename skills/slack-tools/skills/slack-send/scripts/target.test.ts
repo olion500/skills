@@ -29,3 +29,12 @@ test("parseArgs without --thread keeps both positionals", () =>
   expect(parseArgs(["@me", "body.txt"])).toEqual({ target: "@me", body: "body.txt", thread: undefined, yes: false }));
 test("parseArgs with --thread and --yes anywhere", () =>
   expect(parseArgs(["--yes", "C1", "--thread", "1.2", "-"])).toEqual({ target: "C1", body: "-", thread: "1.2", yes: true }));
+
+import { escapeSlack, describeChannel } from "./target";
+test("escapeSlack escapes & < > but keeps mentions and links", () =>
+  expect(escapeSlack("List<String> & a <@U123> <#C1|ch> <https://a.b|x>")).toBe("List&lt;String&gt; &amp; a <@U123> <#C1|ch> <https://a.b|x>"));
+test("describeChannel names channels and DMs", () => {
+  expect(describeChannel({ id: "C1", name: "team-ax", is_channel: true })).toBe("#team-ax");
+  expect(describeChannel({ id: "D1", is_im: true, user: "U9" }, "leon")).toBe("DM @leon");
+  expect(describeChannel({ id: "G1", name: "mpdm-a--b-1", is_mpim: true })).toBe("group DM mpdm-a--b-1");
+});
